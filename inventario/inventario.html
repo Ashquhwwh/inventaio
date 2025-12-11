@@ -1,0 +1,3373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario Restaurante</title>
+    
+    <!-- Meta tags para PWA -->
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="description" content="Sistema de inventario para restaurante">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="InventarioRest">
+    
+    <!-- Iconos para PWA -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+    
+    <!-- Manifest para PWA -->
+    <link rel="manifest" id="appManifest">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #c62828; /* Rojo para alimentos */
+            --secondary-color: #388e3c; /* Verde para restaurante */
+            --success-color: #43a047;
+            --warning-color: #ffa000;
+            --danger-color: #d32f2f;
+            --info-color: #0288d1;
+            --light-color: #f5f5f5;
+            --dark-color: #5d4037;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #fefefe;
+            color: #333;
+            line-height: 1.6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+        
+        .pwa-install-banner {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 15px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .pwa-install-banner.show {
+            display: flex;
+        }
+        
+        .pwa-install-text {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+        
+        .pwa-install-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+        
+        .pwa-install-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #e53935);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 1.8rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.5rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        main {
+            padding: 20px 0;
+            padding-bottom: 80px;
+        }
+        
+        .page-title {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .page-title h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2e7d32;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #388e3c;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c62828;
+        }
+        
+        .btn-info {
+            background-color: var(--info-color);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background-color: #0277bd;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #f57c00;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .card-title {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        
+        table th {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-color);
+            border-bottom: 2px solid #eee;
+        }
+        
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        
+        .action-btn.edit {
+            color: var(--secondary-color);
+        }
+        
+        .action-btn.delete {
+            color: var(--danger-color);
+        }
+        
+        .action-btn.entry {
+            color: var(--success-color);
+        }
+        
+        .action-btn.exit {
+            color: var(--danger-color);
+        }
+        
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+        
+        .search-box input {
+            padding-left: 35px;
+        }
+        
+        .filter-select {
+            min-width: 180px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+        
+        .stat-icon.total {
+            background-color: rgba(56, 142, 60, 0.1);
+            color: var(--secondary-color);
+        }
+        
+        .stat-icon.low {
+            background-color: rgba(255, 160, 0, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .stat-icon.critical {
+            background-color: rgba(211, 47, 47, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .stat-icon.movements {
+            background-color: rgba(2, 136, 209, 0.1);
+            color: var(--info-color);
+        }
+        
+        .stat-icon.value {
+            background-color: rgba(155, 39, 176, 0.1);
+            color: #9c27b0;
+        }
+        
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .stat-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .stock-low {
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+        
+        .stock-critical {
+            background-color: rgba(220, 53, 69, 0.05);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            color: var(--primary-color);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .quantity-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-input button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background-color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        
+        .quantity-input input {
+            width: 80px;
+            text-align: center;
+        }
+        
+        .alert {
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .movement-type {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .movement-entry {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .movement-exit {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .tab-btn.active {
+            color: var(--secondary-color);
+            border-bottom-color: var(--secondary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #555;
+        }
+        
+        .product-category {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .category-salsas {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+        
+        .category-condimentos {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .category-proteinas {
+            background-color: #bbdefb;
+            color: #1565c0;
+        }
+        
+        .category-liquidos {
+            background-color: #e1bee7;
+            color: #7b1fa2;
+        }
+        
+        .category-vajilla {
+            background-color: #fff9c4;
+            color: #f57f17;
+        }
+        
+        .category-desechables {
+            background-color: #d7ccc8;
+            color: #5d4037;
+        }
+        
+        .category-utensilios {
+            background-color: #b3e5fc;
+            color: #0277bd;
+        }
+        
+        .category-otros {
+            background-color: #f8bbd0;
+            color: #ad1457;
+        }
+        
+        /* Estilo para precios */
+        .price-tag {
+            font-weight: 600;
+            color: #388e3c;
+        }
+        
+        .value-indicator {
+            font-weight: bold;
+            color: #9c27b0;
+        }
+        
+        /* Offline indicator */
+        .offline-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--warning-color);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            z-index: 2000;
+            display: none;
+        }
+        
+        .offline-indicator.show {
+            display: block;
+        }
+        
+        /* Mejoras para móviles */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-wrap: wrap;
+            }
+            
+            nav {
+                width: 100%;
+                order: 3;
+                margin-top: 15px;
+                display: none;
+            }
+            
+            nav.active {
+                display: block;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .page-title {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .search-filter {
+                flex-direction: column;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                margin: 10px;
+            }
+            
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 1.2rem;
+            }
+            
+            .page-title h2 {
+                font-size: 1.5rem;
+            }
+            
+            .pwa-install-banner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .pwa-install-actions {
+                display: flex;
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .pwa-install-btn {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Indicador de offline -->
+    <div class="offline-indicator" id="offlineIndicator">
+        <i class="fas fa-wifi-slash"></i> Estás trabajando sin conexión. Los datos se guardarán localmente.
+    </div>
+    
+    <!-- Banner de instalación PWA -->
+    <div class="pwa-install-banner" id="pwaInstallBanner">
+        <div class="pwa-install-text">
+            <strong>Instala la app de Inventario</strong> para acceso rápido desde tu pantalla de inicio
+        </div>
+        <div class="pwa-install-actions">
+            <button class="pwa-install-btn" id="pwaInstallBtn">Instalar</button>
+            <button class="pwa-install-close" id="pwaInstallClose">&times;</button>
+        </div>
+    </div>
+    
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <h1>Inventario Restaurante</h1>
+            </div>
+            
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <nav id="mainNav">
+                <ul>
+                    <li><a href="#" class="active" data-page="dashboard"><i class="fas fa-chart-bar"></i> Dashboard</a></li>
+                    <li><a href="#" data-page="inventory"><i class="fas fa-boxes"></i> Inventario</a></li>
+                    <li><a href="#" data-page="movements"><i class="fas fa-exchange-alt"></i> Movimientos</a></li>
+                    <li><a href="#" data-page="reports"><i class="fas fa-chart-pie"></i> Reportes</a></li>
+                    <li><a href="#" data-page="valuation"><i class="fas fa-dollar-sign"></i> Valorización</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="container">
+        <!-- Dashboard -->
+        <section id="dashboard" class="page">
+            <div class="page-title">
+                <h2><i class="fas fa-chart-bar"></i> Dashboard</h2>
+                <div>
+                    <button class="btn btn-primary" id="addProductBtn">
+                        <i class="fas fa-plus"></i> Nuevo Producto
+                    </button>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button class="btn btn-success" id="newEntryBtn">
+                            <i class="fas fa-sign-in-alt"></i> Entrada
+                        </button>
+                        <button class="btn btn-danger" id="newExitBtn">
+                            <i class="fas fa-sign-out-alt"></i> Salida
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalProducts">0</h3>
+                        <p>Productos Totales</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon low">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="lowStockProducts">0</h3>
+                        <p>Productos con Stock Bajo</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon critical">
+                        <i class="fas fa-skull-crossbones"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="criticalStockProducts">0</h3>
+                        <p>Productos con Stock Crítico</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon value">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalValue">$0</h3>
+                        <p>Valor del Inventario</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-exclamation-circle"></i> Productos que necesitan atención
+                </div>
+                <div class="table-container">
+                    <table id="lowStockTable">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Stock Actual</th>
+                                <th>Stock Mínimo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lowStockTableBody">
+                            <!-- Los productos con stock bajo se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-list"></i> Resumen por Categorías
+                </div>
+                <div style="padding: 15px;">
+                    <p><strong>Productos en stock crítico:</strong> <span id="criticalList">Ninguno</span></p>
+                    <p><strong>Productos en stock bajo:</strong> <span id="lowList">Ninguno</span></p>
+                    <p><strong>Productos que necesitan reorden:</strong> <span id="reorderList">Ninguno</span></p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Inventario -->
+        <section id="inventory" class="page" style="display: none;">
+            <div class="page-title">
+                <h2><i class="fas fa-boxes"></i> Inventario</h2>
+                <button class="btn btn-primary" id="addProductBtn2">
+                    <i class="fas fa-plus"></i> Nuevo Producto
+                </button>
+            </div>
+            
+            <div class="search-filter">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control" id="searchProduct" placeholder="Buscar producto...">
+                </div>
+                <select class="form-control filter-select" id="categoryFilter">
+                    <option value="">Todas las categorías</option>
+                    <option value="Salsas">Salsas</option>
+                    <option value="Condimentos">Condimentos</option>
+                    <option value="Proteínas">Proteínas</option>
+                    <option value="Líquidos">Líquidos</option>
+                    <option value="Vajilla">Vajilla</option>
+                    <option value="Desechables">Desechables</option>
+                    <option value="Utensilios">Utensilios</option>
+                    <option value="Otros">Otros</option>
+                </select>
+                <select class="form-control filter-select" id="stockFilter">
+                    <option value="">Todo el stock</option>
+                    <option value="critical">Stock Crítico</option>
+                    <option value="low">Stock Bajo</option>
+                    <option value="normal">Stock Normal</option>
+                </select>
+            </div>
+            
+            <div class="card">
+                <div class="table-container">
+                    <table id="inventoryTable">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Stock</th>
+                                <th>Unidad</th>
+                                <th>Precio</th>
+                                <th>Valor</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <!-- Los productos se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Movimientos -->
+        <section id="movements" class="page" style="display: none;">
+            <div class="page-title">
+                <h2><i class="fas fa-exchange-alt"></i> Movimientos</h2>
+                <div>
+                    <button class="btn btn-success" id="newEntryBtn2">
+                        <i class="fas fa-sign-in-alt"></i> Nueva Entrada
+                    </button>
+                    <button class="btn btn-danger" id="newExitBtn2">
+                        <i class="fas fa-sign-out-alt"></i> Nueva Salida
+                    </button>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="allMovements">Todos</button>
+                <button class="tab-btn" data-tab="entryMovements">Entradas</button>
+                <button class="tab-btn" data-tab="exitMovements">Salidas</button>
+            </div>
+            
+            <div class="tab-content active" id="allMovements">
+                <div class="card">
+                    <div class="table-container">
+                        <table id="movementsTable">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio/U</th>
+                                    <th>Total</th>
+                                    <th>Responsable</th>
+                                    <th>Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movementsTableBody">
+                                <!-- Los movimientos se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="entryMovements">
+                <div class="card">
+                    <div class="table-container">
+                        <table id="entriesTable">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio/U</th>
+                                    <th>Total</th>
+                                    <th>Proveedor</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody id="entriesTableBody">
+                                <!-- Las entradas se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="exitMovements">
+                <div class="card">
+                    <div class="table-container">
+                        <table id="exitsTable">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio/U</th>
+                                    <th>Total</th>
+                                    <th>Destino</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exitsTableBody">
+                                <!-- Las salidas se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Reportes -->
+        <section id="reports" class="page" style="display: none;">
+            <div class="page-title">
+                <h2><i class="fas fa-chart-pie"></i> Reportes</h2>
+                <div>
+                    <button class="btn btn-primary" id="printReportBtn">
+                        <i class="fas fa-print"></i> Imprimir
+                    </button>
+                    <button class="btn btn-success" id="exportReportBtn">
+                        <i class="fas fa-file-export"></i> Exportar
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Resumen de Inventario</div>
+                <div style="padding: 15px;">
+                    <p>Total de productos: <strong id="reportTotalProducts">0</strong></p>
+                    <p>Productos con stock crítico: <strong id="reportCriticalStock">0</strong></p>
+                    <p>Productos con stock bajo: <strong id="reportLowStock">0</strong></p>
+                    <p>Productos agotados: <strong id="reportOutOfStock">0</strong></p>
+                    <p>Valor total del inventario: <strong id="reportTotalValue">$0</strong></p>
+                    <p>Último movimiento: <strong id="reportLastMovement">Ninguno</strong></p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Productos Críticos - Pedir Urgente</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Stock Actual</th>
+                                <th>Stock Mínimo</th>
+                                <th>Faltan</th>
+                                <th>Prioridad</th>
+                            </tr>
+                        </thead>
+                        <tbody id="criticalProductsTable">
+                            <!-- Productos críticos se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Movimientos Recientes</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Producto</th>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Valor</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentMovementsTable">
+                            <!-- Los movimientos recientes se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Valorización -->
+        <section id="valuation" class="page" style="display: none;">
+            <div class="page-title">
+                <h2><i class="fas fa-dollar-sign"></i> Valorización del Inventario</h2>
+                <button class="btn btn-info" id="updatePricesBtn">
+                    <i class="fas fa-sync-alt"></i> Actualizar Precios
+                </button>
+            </div>
+            
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon value">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalInventoryValue">$0</h3>
+                        <p>Valor Total Inventario</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="awaitingValue">$0</h3>
+                        <p>Valor "Esperando"</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon critical">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="criticalValue">$0</h3>
+                        <p>Valor en Productos Críticos</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon low">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="avgProductValue">$0</h3>
+                        <p>Valor Promedio por Producto</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-list-ol"></i> Valor por Categoría
+                </div>
+                <div id="categoryValueChart" style="padding: 15px;">
+                    <!-- Se generará dinámicamente -->
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-table"></i> Detalle de Valorización
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Stock</th>
+                                <th>Precio Unitario</th>
+                                <th>Valor Total</th>
+                                <th>% del Total</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="valuationTableBody">
+                            <!-- Los datos de valorización se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Modal para agregar/editar producto -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productModalTitle">Nuevo Producto</h3>
+                <button class="modal-close" id="closeProductModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="form-group">
+                        <label for="productName">Nombre del Producto *</label>
+                        <input type="text" class="form-control" id="productName" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productCategory">Categoría *</label>
+                            <select class="form-control" id="productCategory" required>
+                                <option value="">Seleccionar categoría</option>
+                                <option value="Salsas">Salsas</option>
+                                <option value="Condimentos">Condimentos</option>
+                                <option value="Proteínas">Proteínas</option>
+                                <option value="Líquidos">Líquidos</option>
+                                <option value="Vajilla">Vajilla</option>
+                                <option value="Desechables">Desechables</option>
+                                <option value="Utensilios">Utensilios</option>
+                                <option value="Otros">Otros</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productCode">Código</label>
+                            <input type="text" class="form-control" id="productCode" placeholder="Opcional">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productStock">Stock Inicial *</label>
+                            <input type="number" class="form-control" id="productStock" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productUnit">Unidad de Medida</label>
+                            <select class="form-control" id="productUnit">
+                                <option value="unidades">Unidades</option>
+                                <option value="paquetes">Paquetes</option>
+                                <option value="cajas">Cajas</option>
+                                <option value="fardos">Fardos</option>
+                                <option value="litros">Litros</option>
+                                <option value="galón">Galón</option>
+                                <option value="kg">Kilogramos</option>
+                                <option value="botellas">Botellas</option>
+                                <option value="bolsa">Bolsa</option>
+                                <option value="cesta">Cesta</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productMinStock">Stock Mínimo *</label>
+                            <input type="number" class="form-control" id="productMinStock" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productCritical">Nivel Crítico *</label>
+                            <input type="number" class="form-control" id="productCritical" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productLow">Nivel Bajo *</label>
+                            <input type="number" class="form-control" id="productLow" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productPrice">Precio Unitario ($)</label>
+                            <input type="number" class="form-control" id="productPrice" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productLocation">Ubicación en Almacén</label>
+                        <input type="text" class="form-control" id="productLocation" placeholder="Ej: Estante A-5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productDescription">Descripción</label>
+                        <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productNotes">Notas adicionales</label>
+                        <textarea class="form-control" id="productNotes" rows="2" placeholder="Información adicional sobre el producto"></textarea>
+                    </div>
+                    
+                    <input type="hidden" id="productId">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancelProductBtn">Cancelar</button>
+                <button class="btn btn-success" id="saveProductBtn">Guardar Producto</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para nueva entrada -->
+    <div class="modal" id="entryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nueva Entrada</h3>
+                <button class="modal-close" id="closeEntryModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="entryForm">
+                    <div class="form-group">
+                        <label for="entryProduct">Producto *</label>
+                        <select class="form-control" id="entryProduct" required>
+                            <option value="">Seleccionar producto</option>
+                            <!-- Las opciones se cargarán dinámicamente -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="entryQuantity">Cantidad *</label>
+                            <div class="quantity-input">
+                                <button type="button" id="decreaseEntryQuantity">-</button>
+                                <input type="number" class="form-control" id="entryQuantity" min="1" value="1" required>
+                                <button type="button" id="increaseEntryQuantity">+</button>
+                            </div>
+                            <small id="entryStockInfo" style="color: #666; margin-top: 5px; display: block;"></small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="entryPrice">Precio Unitario ($)</label>
+                            <input type="number" class="form-control" id="entryPrice" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entrySupplier">Proveedor</label>
+                        <input type="text" class="form-control" id="entrySupplier" placeholder="Nombre del proveedor">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="entryResponsible">Responsable *</label>
+                            <input type="text" class="form-control" id="entryResponsible" placeholder="Tu nombre" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="entryDate">Fecha</label>
+                            <input type="date" class="form-control" id="entryDate" value="">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entryNotes">Notas</label>
+                        <textarea class="form-control" id="entryNotes" rows="3" placeholder="Observaciones sobre esta entrada"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancelEntryBtn">Cancelar</button>
+                <button class="btn btn-success" id="saveEntryBtn">Registrar Entrada</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para nueva salida -->
+    <div class="modal" id="exitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nueva Salida</h3>
+                <button class="modal-close" id="closeExitModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="exitForm">
+                    <div class="form-group">
+                        <label for="exitProduct">Producto *</label>
+                        <select class="form-control" id="exitProduct" required>
+                            <option value="">Seleccionar producto</option>
+                            <!-- Las opciones se cargarán dinámicamente -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="exitQuantity">Cantidad *</label>
+                            <div class="quantity-input">
+                                <button type="button" id="decreaseExitQuantity">-</button>
+                                <input type="number" class="form-control" id="exitQuantity" min="1" value="1" required>
+                                <button type="button" id="increaseExitQuantity">+</button>
+                            </div>
+                            <small id="exitStockInfo" style="color: #666; margin-top: 5px; display: block;"></small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="exitPrice">Precio Unitario ($)</label>
+                            <input type="number" class="form-control" id="exitPrice" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exitDestination">Destino *</label>
+                        <select class="form-control" id="exitDestination" required>
+                            <option value="">Seleccionar destino</option>
+                            <option value="Consumo">Consumo en cocina</option>
+                            <option value="Preparación">Preparación de platillos</option>
+                            <option value="Venta">Venta directa</option>
+                            <option value="Uso diario">Uso diario</option>
+                            <option value="Dañado">Dañado/Perdido</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="exitResponsible">Responsable *</label>
+                            <input type="text" class="form-control" id="exitResponsible" placeholder="Tu nombre" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="exitDate">Fecha</label>
+                            <input type="date" class="form-control" id="exitDate" value="">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exitNotes">Notas</label>
+                        <textarea class="form-control" id="exitNotes" rows="3" placeholder="Observaciones sobre esta salida"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancelExitBtn">Cancelar</button>
+                <button class="btn btn-danger" id="saveExitBtn">Registrar Salida</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para actualizar precio -->
+    <div class="modal" id="priceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Actualizar Precio</h3>
+                <button class="modal-close" id="closePriceModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="priceForm">
+                    <div class="form-group">
+                        <label for="priceProduct">Producto</label>
+                        <input type="text" class="form-control" id="priceProduct" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="priceCurrentPrice">Precio Actual ($)</label>
+                        <input type="text" class="form-control" id="priceCurrentPrice" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="priceNewPrice">Nuevo Precio Unitario ($) *</label>
+                        <input type="number" class="form-control" id="priceNewPrice" min="0" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="priceReason">Motivo del cambio</label>
+                        <select class="form-control" id="priceReason">
+                            <option value="Ajuste">Ajuste normal</option>
+                            <option value="Proveedor">Cambio de proveedor</option>
+                            <option value="Mercado">Ajuste por mercado</option>
+                            <option value="Error">Corrección de error</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="priceNotes">Notas</label>
+                        <textarea class="form-control" id="priceNotes" rows="2" placeholder="Observaciones sobre el cambio de precio"></textarea>
+                    </div>
+                    
+                    <input type="hidden" id="priceProductId">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancelPriceBtn">Cancelar</button>
+                <button class="btn btn-success" id="savePriceBtn">Actualizar Precio</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Alertas -->
+    <div id="alertContainer" style="position: fixed; top: 80px; right: 20px; z-index: 1100; max-width: 350px;"></div>
+    
+    <footer>
+        <div class="container">
+            <p>Sistema de Inventario Restaurante &copy; 2025 - Funciona sin conexión</p>
+            <p style="font-size: 0.9rem; margin-top: 5px;">Con valorización de inventario y seguimiento de precios</p>
+        </div>
+    </footer>
+    
+    <script>
+        // DATOS DE INVENTARIO PERSONALIZADOS CON TUS PRODUCTOS
+        let inventory = [
+            // Salsas
+            {
+                id: 1,
+                name: "Barbacoa Kraft",
+                category: "Salsas",
+                code: "BBQ-001",
+                stock: 16,
+                minStock: 5,
+                criticalLevel: 5,
+                lowLevel: 10,
+                unit: "unidades",
+                price: 2.50,
+                location: "Estante A-1",
+                description: "Salsa barbacoa para preparaciones"
+            },
+            {
+                id: 2,
+                name: "Salsa de Hongos",
+                category: "Salsas",
+                code: "HON-001",
+                stock: 2,
+                minStock: 1,
+                criticalLevel: 1,
+                lowLevel: 2,
+                unit: "unidades",
+                price: 3.75,
+                location: "Estante A-2",
+                description: "Salsa de hongos para carnes"
+            },
+            
+            // Condimentos
+            {
+                id: 3,
+                name: "Paprika",
+                category: "Condimentos",
+                code: "PAP-001",
+                stock: 6,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "unidades", // CAMBIADO: de kg a unidades
+                price: 4.20,
+                location: "Estante C-1",
+                description: "Pimentón para sazonar"
+            },
+            {
+                id: 4,
+                name: "Complete",
+                category: "Condimentos",
+                code: "COM-001",
+                stock: 2,
+                minStock: 1,
+                criticalLevel: 1,
+                lowLevel: 2,
+                unit: "unidades",
+                price: 2.80,
+                location: "Estante C-2",
+                description: "Condimento completo"
+            },
+            {
+                id: 5,
+                name: "Perejil",
+                category: "Condimentos",
+                code: "PER-001",
+                stock: 1,
+                minStock: 0,
+                criticalLevel: 0,
+                lowLevel: 1,
+                unit: "unidades",
+                price: 1.50,
+                location: "Estante C-3",
+                description: "Perejil fresco o seco"
+            },
+            {
+                id: 6,
+                name: "Emanizador Picante",
+                category: "Condimentos",
+                code: "EMA-001",
+                stock: 3,
+                minStock: 1,
+                criticalLevel: 1,
+                lowLevel: 2,
+                unit: "unidades",
+                price: 3.25,
+                location: "Estante C-4",
+                description: "Emanizador picante para sazonar"
+            },
+            {
+                id: 26,
+                name: "Marinador",
+                category: "Condimentos", // CAMBIADO: de Utensilios a Condimentos
+                code: "MAR-001",
+                stock: 2,
+                minStock: 1,
+                criticalLevel: 1,
+                lowLevel: 2,
+                unit: "unidades",
+                price: 5.00,
+                location: "Cocina A",
+                description: "Utensilio para marinar"
+            },
+            
+            // Proteínas
+            {
+                id: 7,
+                name: "Cajas para Pollo", // CAMBIADO: de "Cajas de Pollo" a "Cajas para Pollo"
+                category: "Desechables", // CAMBIADO: de Proteínas a Desechables
+                code: "CAJ-POL",
+                stock: 0,
+                minStock: 1,
+                criticalLevel: 1,
+                lowLevel: 2,
+                unit: "cajas",
+                price: 0.80,
+                location: "Almacén general",
+                description: "Cajas para transportar pollo"
+            },
+            {
+                id: 8,
+                name: "Queso Cheddar",
+                category: "Proteínas",
+                code: "QUE-001",
+                stock: 1,
+                minStock: 0,
+                criticalLevel: 0,
+                lowLevel: 1,
+                unit: "unidades", // CAMBIADO: de kg a unidades
+                price: 8.50,
+                location: "Refrigerador B",
+                description: "Queso cheddar para hamburguesas"
+            },
+            {
+                id: 27,
+                name: "Alas de Pollo",
+                category: "Proteínas",
+                code: "ALA-POL",
+                stock: 15,
+                minStock: 5,
+                criticalLevel: 2,
+                lowLevel: 3,
+                unit: "bolsa",
+                price: 12.75,
+                location: "Congelador B",
+                description: "Alas de pollo para freír"
+            },
+            {
+                id: 28,
+                name: "Pechuga de Pollo",
+                category: "Proteínas",
+                code: "PEC-POL",
+                stock: 10,
+                minStock: 4,
+                criticalLevel: 2,
+                lowLevel: 3,
+                unit: "bolsa",
+                price: 15.50,
+                location: "Congelador B",
+                description: "Pechugas de pollo"
+            },
+            {
+                id: 29,
+                name: "Pollo en Cesta",
+                category: "Proteínas",
+                code: "POL-CES",
+                stock: 3, // 3 cestas = 36 pollos (3*12)
+                minStock: 1,
+                criticalLevel: 0,
+                lowLevel: 1,
+                unit: "cesta",
+                price: 120.00, // Precio por cesta
+                location: "Área refrigerada",
+                description: "Cestas de pollo (12 pollos por cesta)",
+                conversion: 12 // 1 cesta = 12 pollos
+            },
+            
+            // Líquidos
+            {
+                id: 9,
+                name: "Vinagre Blanco",
+                category: "Líquidos",
+                code: "VIN-001",
+                stock: 8,
+                minStock: 6,
+                criticalLevel: 6,
+                lowLevel: 8,
+                unit: "galón", // CAMBIADO: de litros a galón
+                price: 5.25,
+                location: "Estante B-2",
+                description: "Vinagre blanco para aderezos"
+            },
+            {
+                id: 10,
+                name: "Sirope/Jarabe Maíz",
+                category: "Líquidos",
+                code: "SIR-001",
+                stock: 5,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "unidad", // CAMBIADO: de litros a unidad
+                price: 6.80,
+                location: "Estante B-1",
+                description: "Jarabe de maíz para preparaciones"
+            },
+            
+            // Vajilla
+            {
+                id: 11,
+                name: "Vasos #10",
+                category: "Vajilla",
+                code: "VAS-010",
+                stock: 12,
+                minStock: 1,
+                criticalLevel: 1,
+                lowLevel: 2,
+                unit: "unidades",
+                price: 0.15,
+                location: "Alacena 1",
+                description: "Vasos tamaño #10"
+            },
+            {
+                id: 12,
+                name: "Barcos Medianos",
+                category: "Vajilla",
+                code: "BAR-MED",
+                stock: 10,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 3,
+                unit: "unidades",
+                price: 0.35,
+                location: "Alacena 2",
+                description: "Barcos medianos para servir"
+            },
+            
+            // Desechables
+            {
+                id: 13,
+                name: "Paquetes de Pajilla",
+                category: "Desechables",
+                code: "PAJ-001",
+                stock: 17,
+                minStock: 1,
+                criticalLevel: 1,
+                lowLevel: 2,
+                unit: "paquetes",
+                price: 2.00,
+                location: "Estante D-1",
+                description: "Pajillas desechables"
+            },
+            {
+                id: 14,
+                name: "Fardo de Servilleta",
+                category: "Desechables",
+                code: "SER-001",
+                stock: 3,
+                minStock: 1,
+                criticalLevel: 1,
+                lowLevel: 2,
+                unit: "fardos",
+                price: 8.50,
+                location: "Estante D-2",
+                description: "Servilletas desechables"
+            },
+            {
+                id: 15,
+                name: "Paquetes 7x7 Liso",
+                category: "Desechables",
+                code: "DES-7x7",
+                stock: 12,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 3.25,
+                location: "Estante D-3",
+                description: "Desechables 7x7 liso"
+            },
+            {
+                id: 16,
+                name: "Paquete 8x8 Liso",
+                category: "Desechables",
+                code: "DES-8x8",
+                stock: 6,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 3.75,
+                location: "Estante D-4",
+                description: "Desechables 8x8 liso"
+            },
+            {
+                id: 17,
+                name: "Paquetes 7x10",
+                category: "Desechables",
+                code: "DES-7x10",
+                stock: 13,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 4.00,
+                location: "Estante D-5",
+                description: "Desechables 7x10"
+            },
+            {
+                id: 18,
+                name: "Paquetes 4x8",
+                category: "Desechables",
+                code: "DES-4x8",
+                stock: 8,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 2.50,
+                location: "Estante D-6",
+                description: "Desechables 4x8"
+            },
+            {
+                id: 19,
+                name: "Paquetes Plato #6",
+                category: "Desechables",
+                code: "PLA-006",
+                stock: 15,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 4.50,
+                location: "Estante E-1",
+                description: "Platos desechables #6"
+            },
+            {
+                id: 20,
+                name: "Paquetes Plato #8",
+                category: "Desechables",
+                code: "PLA-008",
+                stock: 28,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 5.25,
+                location: "Estante E-2",
+                description: "Platos desechables #8"
+            },
+            {
+                id: 21,
+                name: "Paquetes Plato #9",
+                category: "Desechables",
+                code: "PLA-009",
+                stock: 6,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 5.75,
+                location: "Estante E-3",
+                description: "Platos desechables #9"
+            },
+            {
+                id: 22,
+                name: "Paquetes Plato Taco",
+                category: "Desechables",
+                code: "PLA-TAC",
+                stock: 11,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 3.80,
+                location: "Estante E-4",
+                description: "Platos para tacos"
+            },
+            {
+                id: 23,
+                name: "Paquetes Copa y Tapadera 2oz",
+                category: "Desechables",
+                code: "COP-2OZ",
+                stock: 6,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 6.20,
+                location: "Estante E-5",
+                description: "Copas con tapadera 2oz"
+            },
+            {
+                id: 24,
+                name: "Paquetes Bolsa Dyna-Bag",
+                category: "Desechables",
+                code: "BOL-DYN",
+                stock: 22,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 4,
+                unit: "paquetes",
+                price: 2.25,
+                location: "Estante F-1",
+                description: "Bolsas Dyna-Bag"
+            },
+            {
+                id: 25,
+                name: "Paquetes Bolsa Barril",
+                category: "Desechables",
+                code: "BOL-BAR",
+                stock: 3,
+                minStock: 2,
+                criticalLevel: 2,
+                lowLevel: 3,
+                unit: "paquetes",
+                price: 3.00,
+                location: "Estante F-2",
+                description: "Bolsas tipo barril"
+            }
+        ];
+        
+        let movements = [
+            {
+                id: 1,
+                productId: 7,
+                productName: "Cajas para Pollo",
+                type: "salida",
+                quantity: 2,
+                price: 0.80,
+                date: "2023-10-25",
+                destination: "Consumo",
+                responsible: "Chef Principal",
+                notes: "Para menú del día",
+                timestamp: new Date("2023-10-25").getTime()
+            },
+            {
+                id: 2,
+                productId: 8,
+                productName: "Queso Cheddar",
+                type: "salida",
+                quantity: 1,
+                price: 8.50,
+                date: "2023-10-25",
+                destination: "Preparación",
+                responsible: "Ayudante",
+                notes: "Para hamburguesas",
+                timestamp: new Date("2023-10-25").getTime()
+            },
+            {
+                id: 3,
+                productId: 5,
+                productName: "Perejil",
+                type: "salida",
+                quantity: 1,
+                price: 1.50,
+                date: "2023-10-24",
+                destination: "Consumo",
+                responsible: "Cocinero",
+                notes: "Para aderezo",
+                timestamp: new Date("2023-10-24").getTime()
+            }
+        ];
+        
+        // Variables globales
+        let currentProductId = null;
+        let isEditing = false;
+        let deferredPrompt = null;
+        let isPWAInstalled = false;
+        
+        // DOM Elements
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('nav a');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mainNav = document.getElementById('mainNav');
+        const productModal = document.getElementById('productModal');
+        const entryModal = document.getElementById('entryModal');
+        const exitModal = document.getElementById('exitModal');
+        const priceModal = document.getElementById('priceModal');
+        const closeProductModal = document.getElementById('closeProductModal');
+        const closeEntryModal = document.getElementById('closeEntryModal');
+        const closeExitModal = document.getElementById('closeExitModal');
+        const closePriceModal = document.getElementById('closePriceModal');
+        const cancelProductBtn = document.getElementById('cancelProductBtn');
+        const cancelEntryBtn = document.getElementById('cancelEntryBtn');
+        const cancelExitBtn = document.getElementById('cancelExitBtn');
+        const cancelPriceBtn = document.getElementById('cancelPriceBtn');
+        const addProductBtn = document.getElementById('addProductBtn');
+        const addProductBtn2 = document.getElementById('addProductBtn2');
+        const newEntryBtn = document.getElementById('newEntryBtn');
+        const newEntryBtn2 = document.getElementById('newEntryBtn2');
+        const newExitBtn = document.getElementById('newExitBtn');
+        const newExitBtn2 = document.getElementById('newExitBtn2');
+        const updatePricesBtn = document.getElementById('updatePricesBtn');
+        const saveProductBtn = document.getElementById('saveProductBtn');
+        const saveEntryBtn = document.getElementById('saveEntryBtn');
+        const saveExitBtn = document.getElementById('saveExitBtn');
+        const savePriceBtn = document.getElementById('savePriceBtn');
+        const productForm = document.getElementById('productForm');
+        const entryForm = document.getElementById('entryForm');
+        const exitForm = document.getElementById('exitForm');
+        const priceForm = document.getElementById('priceForm');
+        const searchProduct = document.getElementById('searchProduct');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const stockFilter = document.getElementById('stockFilter');
+        const inventoryTableBody = document.getElementById('inventoryTableBody');
+        const lowStockTableBody = document.getElementById('lowStockTableBody');
+        const movementsTableBody = document.getElementById('movementsTableBody');
+        const entriesTableBody = document.getElementById('entriesTableBody');
+        const exitsTableBody = document.getElementById('exitsTableBody');
+        const valuationTableBody = document.getElementById('valuationTableBody');
+        const entryProductSelect = document.getElementById('entryProduct');
+        const exitProductSelect = document.getElementById('exitProduct');
+        const increaseEntryQuantity = document.getElementById('increaseEntryQuantity');
+        const decreaseEntryQuantity = document.getElementById('decreaseEntryQuantity');
+        const increaseExitQuantity = document.getElementById('increaseExitQuantity');
+        const decreaseExitQuantity = document.getElementById('decreaseExitQuantity');
+        const entryQuantity = document.getElementById('entryQuantity');
+        const exitQuantity = document.getElementById('exitQuantity');
+        const entryStockInfo = document.getElementById('entryStockInfo');
+        const exitStockInfo = document.getElementById('exitStockInfo');
+        const alertContainer = document.getElementById('alertContainer');
+        const offlineIndicator = document.getElementById('offlineIndicator');
+        const pwaInstallBanner = document.getElementById('pwaInstallBanner');
+        const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+        const pwaInstallClose = document.getElementById('pwaInstallClose');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const exportReportBtn = document.getElementById('exportReportBtn');
+        const printReportBtn = document.getElementById('printReportBtn');
+        const criticalList = document.getElementById('criticalList');
+        const lowList = document.getElementById('lowList');
+        const reorderList = document.getElementById('reorderList');
+        const criticalProductsTable = document.getElementById('criticalProductsTable');
+        const recentMovementsTable = document.getElementById('recentMovementsTable');
+        
+        // Funciones para PWA
+        function setupPWA() {
+            const manifest = {
+                "name": "Inventario Restaurante",
+                "short_name": "InventarioRest",
+                "description": "Sistema de inventario para restaurante",
+                "start_url": ".",
+                "display": "standalone",
+                "background_color": "#c62828",
+                "theme_color": "#c62828",
+                "icons": [
+                    {
+                        "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>",
+                        "sizes": "192x192",
+                        "type": "image/svg+xml"
+                    }
+                ]
+            };
+            
+            const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            document.getElementById('appManifest').href = manifestURL;
+            
+            if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+                isPWAInstalled = true;
+            }
+            
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                
+                setTimeout(() => {
+                    if (!isPWAInstalled) {
+                        showPWAInstallBanner();
+                    }
+                }, 5000);
+            });
+            
+            window.addEventListener('appinstalled', () => {
+                isPWAInstalled = true;
+                hidePWAInstallBanner();
+                showAlert('¡App instalada correctamente!', 'success');
+            });
+            
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+            updateOnlineStatus();
+        }
+        
+        function showPWAInstallBanner() {
+            pwaInstallBanner.classList.add('show');
+        }
+        
+        function hidePWAInstallBanner() {
+            pwaInstallBanner.classList.remove('show');
+        }
+        
+        function updateOnlineStatus() {
+            if (navigator.onLine) {
+                offlineIndicator.classList.remove('show');
+            } else {
+                offlineIndicator.classList.add('show');
+            }
+        }
+        
+        // Funciones para mostrar/ocultar páginas
+        function showPage(pageId) {
+            pages.forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            document.getElementById(pageId).style.display = 'block';
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === pageId) {
+                    link.classList.add('active');
+                }
+            });
+            
+            mainNav.classList.remove('active');
+            
+            if (pageId === 'dashboard') {
+                updateDashboard();
+            } else if (pageId === 'inventory') {
+                renderInventoryTable();
+            } else if (pageId === 'movements') {
+                renderMovementsTable();
+            } else if (pageId === 'reports') {
+                updateReports();
+            } else if (pageId === 'valuation') {
+                updateValuation();
+            }
+        }
+        
+        // Tabs en movimientos
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+                
+                if (tabId === 'entryMovements') {
+                    renderEntriesTable();
+                } else if (tabId === 'exitMovements') {
+                    renderExitsTable();
+                } else if (tabId === 'allMovements') {
+                    renderMovementsTable();
+                }
+            });
+        });
+        
+        // Navegación
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = link.getAttribute('data-page');
+                showPage(pageId);
+            });
+        });
+        
+        // Menú móvil
+        mobileMenuBtn.addEventListener('click', () => {
+            mainNav.classList.toggle('active');
+        });
+        
+        // Modal de producto
+        function openProductModal(productId = null) {
+            isEditing = productId !== null;
+            currentProductId = productId;
+            
+            const modalTitle = document.getElementById('productModalTitle');
+            const form = document.getElementById('productForm');
+            
+            if (isEditing) {
+                modalTitle.textContent = 'Editar Producto';
+                const product = inventory.find(p => p.id === productId);
+                
+                document.getElementById('productId').value = product.id;
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('productCode').value = product.code || '';
+                document.getElementById('productStock').value = product.stock;
+                document.getElementById('productUnit').value = product.unit || 'unidades';
+                document.getElementById('productMinStock').value = product.minStock;
+                document.getElementById('productCritical').value = product.criticalLevel;
+                document.getElementById('productLow').value = product.lowLevel;
+                document.getElementById('productPrice').value = product.price || '';
+                document.getElementById('productLocation').value = product.location || '';
+                document.getElementById('productDescription').value = product.description || '';
+                document.getElementById('productNotes').value = product.notes || '';
+            } else {
+                modalTitle.textContent = 'Nuevo Producto';
+                form.reset();
+                document.getElementById('productId').value = '';
+                document.getElementById('productStock').value = 0;
+                document.getElementById('productMinStock').value = 1;
+                document.getElementById('productCritical').value = 0;
+                document.getElementById('productLow').value = 1;
+                document.getElementById('productPrice').value = '';
+            }
+            
+            productModal.classList.add('active');
+        }
+        
+        function closeProductModalFunc() {
+            productModal.classList.remove('active');
+            productForm.reset();
+            currentProductId = null;
+            isEditing = false;
+        }
+        
+        // Modal de precio
+        function openPriceModal(productId) {
+            const product = inventory.find(p => p.id === productId);
+            if (!product) return;
+            
+            document.getElementById('priceProductId').value = productId;
+            document.getElementById('priceProduct').value = product.name;
+            document.getElementById('priceCurrentPrice').value = product.price ? `$${product.price.toFixed(2)}` : '$0.00';
+            document.getElementById('priceNewPrice').value = product.price || '';
+            
+            priceModal.classList.add('active');
+        }
+        
+        function closePriceModalFunc() {
+            priceModal.classList.remove('active');
+            priceForm.reset();
+        }
+        
+        // Modal de entrada
+        function openEntryModal() {
+            entryProductSelect.innerHTML = '<option value="">Seleccionar producto</option>';
+            
+            inventory.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = product.name + ' (' + product.stock + ' ' + product.unit + ')';
+                entryProductSelect.appendChild(option);
+            });
+            
+            document.getElementById('entryResponsible').value = 'Cocinero';
+            document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+            entryQuantity.value = 1;
+            entryStockInfo.textContent = '';
+            
+            entryModal.classList.add('active');
+        }
+        
+        function closeEntryModalFunc() {
+            entryModal.classList.remove('active');
+            entryForm.reset();
+        }
+        
+        // Modal de salida
+        function openExitModal() {
+            exitProductSelect.innerHTML = '<option value="">Seleccionar producto</option>';
+            
+            inventory.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = product.name + ' (' + product.stock + ' ' + product.unit + ')';
+                exitProductSelect.appendChild(option);
+            });
+            
+            document.getElementById('exitResponsible').value = 'Cocinero';
+            document.getElementById('exitDate').value = new Date().toISOString().split('T')[0];
+            exitQuantity.value = 1;
+            exitStockInfo.textContent = '';
+            
+            exitModal.classList.add('active');
+        }
+        
+        function closeExitModalFunc() {
+            exitModal.classList.remove('active');
+            exitForm.reset();
+        }
+        
+        // Funciones para manejar inventario
+        function getStockStatus(product) {
+            if (product.stock <= product.criticalLevel) return 'critical';
+            if (product.stock <= product.lowLevel) return 'low';
+            return 'normal';
+        }
+        
+        function getStockStatusClass(status) {
+            const classes = {
+                'normal': 'badge-success',
+                'low': 'badge-warning',
+                'critical': 'badge-danger'
+            };
+            return classes[status] || 'badge-success';
+        }
+        
+        function getStockStatusText(status) {
+            const texts = {
+                'normal': 'Normal',
+                'low': 'Bajo',
+                'critical': 'Crítico'
+            };
+            return texts[status] || 'Normal';
+        }
+        
+        function getCategoryClass(category) {
+            const classes = {
+                'Salsas': 'category-salsas',
+                'Condimentos': 'category-condimentos',
+                'Proteínas': 'category-proteinas',
+                'Líquidos': 'category-liquidos',
+                'Vajilla': 'category-vajilla',
+                'Desechables': 'category-desechables',
+                'Utensilios': 'category-utensilios',
+                'Otros': 'category-otros'
+            };
+            return classes[category] || 'category-otros';
+        }
+        
+        // Calcular valor del producto
+        function calculateProductValue(product) {
+            const price = product.price || 0;
+            let stock = product.stock;
+            
+            // Si tiene conversión (como las cestas de pollo)
+            if (product.conversion && product.unit === 'cesta') {
+                stock = product.stock * product.conversion;
+            }
+            
+            return price * stock;
+        }
+        
+        // Obtener stock real para productos con conversión
+        function getRealStock(product) {
+            if (product.conversion && product.unit === 'cesta') {
+                return product.stock * product.conversion;
+            }
+            return product.stock;
+        }
+        
+        // Calcular valor total del inventario
+        function calculateTotalInventoryValue() {
+            return inventory.reduce((total, product) => {
+                return total + calculateProductValue(product);
+            }, 0);
+        }
+        
+        // Calcular valor "esperando" (productos en stock que aún no se han movido)
+        function calculateAwaitingValue() {
+            return inventory.reduce((total, product) => {
+                const price = product.price || 0;
+                return total + (price * product.stock);
+            }, 0);
+        }
+        
+        function addProduct(product) {
+            const newId = inventory.length > 0 ? Math.max(...inventory.map(p => p.id)) + 1 : 1;
+            product.id = newId;
+            
+            // Asegurar que price sea un número
+            product.price = product.price ? parseFloat(product.price) : 0;
+            
+            inventory.push(product);
+            saveData();
+            showAlert('Producto agregado correctamente', 'success');
+            updateAllViews();
+        }
+        
+        function updateProduct(productId, updatedProduct) {
+            const index = inventory.findIndex(p => p.id === productId);
+            
+            if (index !== -1) {
+                updatedProduct.id = productId;
+                
+                // Asegurar que price sea un número
+                updatedProduct.price = updatedProduct.price ? parseFloat(updatedProduct.price) : 0;
+                
+                inventory[index] = updatedProduct;
+                saveData();
+                showAlert('Producto actualizado correctamente', 'success');
+                updateAllViews();
+            }
+        }
+        
+        function updateProductPrice(productId, newPrice) {
+            const index = inventory.findIndex(p => p.id === productId);
+            
+            if (index !== -1) {
+                inventory[index].price = parseFloat(newPrice);
+                saveData();
+                showAlert('Precio actualizado correctamente', 'success');
+                updateAllViews();
+            }
+        }
+        
+        function deleteProduct(productId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                inventory = inventory.filter(p => p.id !== productId);
+                saveData();
+                showAlert('Producto eliminado correctamente', 'success');
+                updateAllViews();
+            }
+        }
+        
+        function addMovement(movement) {
+            const newId = movements.length > 0 ? Math.max(...movements.map(m => m.id)) + 1 : 1;
+            movement.id = newId;
+            
+            if (!movement.date) {
+                const now = new Date();
+                movement.date = now.toISOString().split('T')[0];
+                movement.timestamp = now.getTime();
+            }
+            
+            movements.push(movement);
+            
+            const productIndex = inventory.findIndex(p => p.id === movement.productId);
+            if (productIndex !== -1) {
+                if (movement.type === 'entrada') {
+                    inventory[productIndex].stock += movement.quantity;
+                    
+                    // Actualizar precio si se especificó en la entrada
+                    if (movement.price && movement.price > 0) {
+                        inventory[productIndex].price = movement.price;
+                    }
+                } else if (movement.type === 'salida') {
+                    inventory[productIndex].stock -= movement.quantity;
+                    if (inventory[productIndex].stock < 0) {
+                        inventory[productIndex].stock = 0;
+                    }
+                }
+            }
+            
+            saveData();
+            
+            const movementType = movement.type === 'entrada' ? 'Entrada' : 'Salida';
+            showAlert(movementType + ' registrada correctamente', 'success');
+            
+            updateAllViews();
+            
+            return newId;
+        }
+        
+        // Funciones para renderizar tablas
+        function renderInventoryTable(filteredInventory = inventory) {
+            inventoryTableBody.innerHTML = '';
+            
+            if (filteredInventory.length === 0) {
+                inventoryTableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 30px;">No se encontraron productos.</td></tr>';
+                return;
+            }
+            
+            filteredInventory.forEach(product => {
+                const stockStatus = getStockStatus(product);
+                const statusClass = getStockStatusClass(stockStatus);
+                const statusText = getStockStatusText(stockStatus);
+                const categoryClass = getCategoryClass(product.category);
+                const realStock = getRealStock(product);
+                const productValue = calculateProductValue(product);
+                
+                const row = document.createElement('tr');
+                if (stockStatus === 'low') row.classList.add('stock-low');
+                if (stockStatus === 'critical') row.classList.add('stock-critical');
+                
+                let stockDisplay = product.stock + ' ' + product.unit;
+                if (product.conversion && product.unit === 'cesta') {
+                    stockDisplay += ` (${realStock} pollos)`;
+                }
+                
+                row.innerHTML = `
+                    <td><strong>${product.name}</strong>
+                        ${product.code ? '<br><small style="color: #666;">' + product.code + '</small>' : ''}
+                    </td>
+                    <td><span class="product-category ${categoryClass}">${product.category}</span></td>
+                    <td><strong>${stockDisplay}</strong></td>
+                    <td>${product.unit}</td>
+                    <td class="price-tag">${product.price ? '$' + product.price.toFixed(2) : '$0.00'}</td>
+                    <td class="value-indicator">$${productValue.toFixed(2)}</td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn price" data-id="${product.id}" title="Actualizar precio">
+                                <i class="fas fa-dollar-sign"></i>
+                            </button>
+                            <button class="action-btn entry" data-id="${product.id}" title="Registrar entrada">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </button>
+                            <button class="action-btn exit" data-id="${product.id}" title="Registrar salida">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                            <button class="action-btn edit" data-id="${product.id}" title="Editar producto">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete" data-id="${product.id}" title="Eliminar producto">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                inventoryTableBody.appendChild(row);
+            });
+            
+            // Event listeners para los botones
+            document.querySelectorAll('.action-btn.price').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const productId = parseInt(btn.getAttribute('data-id'));
+                    openPriceModal(productId);
+                });
+            });
+            
+            document.querySelectorAll('.action-btn.entry').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const productId = parseInt(btn.getAttribute('data-id'));
+                    openEntryModal();
+                    entryProductSelect.value = productId;
+                    updateEntryStockInfo();
+                });
+            });
+            
+            document.querySelectorAll('.action-btn.exit').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const productId = parseInt(btn.getAttribute('data-id'));
+                    openExitModal();
+                    exitProductSelect.value = productId;
+                    updateExitStockInfo();
+                });
+            });
+            
+            document.querySelectorAll('.action-btn.edit').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const productId = parseInt(btn.getAttribute('data-id'));
+                    openProductModal(productId);
+                });
+            });
+            
+            document.querySelectorAll('.action-btn.delete').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const productId = parseInt(btn.getAttribute('data-id'));
+                    deleteProduct(productId);
+                });
+            });
+        }
+        
+        function renderLowStockTable() {
+            lowStockTableBody.innerHTML = '';
+            
+            const lowStockProducts = inventory.filter(product => {
+                const status = getStockStatus(product);
+                return status === 'low' || status === 'critical';
+            });
+            
+            if (lowStockProducts.length === 0) {
+                lowStockTableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px;">¡Excelente! Todos los productos tienen stock suficiente.</td></tr>';
+                return;
+            }
+            
+            lowStockProducts.sort((a, b) => {
+                const statusA = getStockStatus(a);
+                const statusB = getStockStatus(b);
+                const priority = {critical: 1, low: 2, normal: 3};
+                return priority[statusA] - priority[statusB];
+            });
+            
+            // Actualizar listas en dashboard
+            const criticalProducts = lowStockProducts.filter(p => getStockStatus(p) === 'critical');
+            const lowProducts = lowStockProducts.filter(p => getStockStatus(p) === 'low');
+            
+            criticalList.textContent = criticalProducts.map(p => p.name).join(', ') || 'Ninguno';
+            lowList.textContent = lowProducts.map(p => p.name).join(', ') || 'Ninguno';
+            
+            const reorderProducts = inventory.filter(p => p.stock <= p.minStock);
+            reorderList.textContent = reorderProducts.map(p => p.name).join(', ') || 'Ninguno';
+            
+            lowStockProducts.forEach(product => {
+                const stockStatus = getStockStatus(product);
+                const statusClass = getStockStatusClass(stockStatus);
+                const statusText = getStockStatusText(stockStatus);
+                const categoryClass = getCategoryClass(product.category);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${product.name}</strong></td>
+                    <td><span class="product-category ${categoryClass}">${product.category}</span></td>
+                    <td><strong>${product.stock} ${product.unit}</strong></td>
+                    <td>${product.minStock} ${product.unit}</td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn entry" data-id="${product.id}" title="Registrar entrada">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                lowStockTableBody.appendChild(row);
+            });
+            
+            document.querySelectorAll('.action-btn.entry').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const productId = parseInt(btn.getAttribute('data-id'));
+                    openEntryModal();
+                    entryProductSelect.value = productId;
+                    updateEntryStockInfo();
+                });
+            });
+        }
+        
+        function renderMovementsTable() {
+            movementsTableBody.innerHTML = '';
+            
+            if (movements.length === 0) {
+                movementsTableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 30px;">No hay movimientos registrados.</td></tr>';
+                return;
+            }
+            
+            const sortedMovements = [...movements].sort((a, b) => b.timestamp - a.timestamp);
+            
+            sortedMovements.forEach(movement => {
+                const row = document.createElement('tr');
+                const typeClass = movement.type === 'entrada' ? 'movement-entry' : 'movement-exit';
+                const typeText = movement.type === 'entrada' ? 'Entrada' : 'Salida';
+                const quantityText = movement.type === 'entrada' ? '+' + movement.quantity : '-' + movement.quantity;
+                const price = movement.price || 0;
+                const totalValue = price * movement.quantity;
+                
+                row.innerHTML = `
+                    <td>${movement.date}</td>
+                    <td><span class="movement-type ${typeClass}">${typeText}</span></td>
+                    <td>${movement.productName}</td>
+                    <td><strong>${quantityText}</strong></td>
+                    <td>$${price.toFixed(2)}</td>
+                    <td>$${totalValue.toFixed(2)}</td>
+                    <td>${movement.responsible}</td>
+                    <td>${movement.notes || '-'}</td>
+                `;
+                
+                movementsTableBody.appendChild(row);
+            });
+        }
+        
+        function renderEntriesTable() {
+            entriesTableBody.innerHTML = '';
+            
+            const entries = movements.filter(m => m.type === 'entrada');
+            
+            if (entries.length === 0) {
+                entriesTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px;">No hay entradas registradas.</td></tr>';
+                return;
+            }
+            
+            const sortedEntries = [...entries].sort((a, b) => b.timestamp - a.timestamp);
+            
+            sortedEntries.forEach(entry => {
+                const row = document.createElement('tr');
+                const price = entry.price || 0;
+                const totalValue = price * entry.quantity;
+                
+                row.innerHTML = `
+                    <td>${entry.date}</td>
+                    <td>${entry.productName}</td>
+                    <td><strong>+${entry.quantity}</strong></td>
+                    <td>$${price.toFixed(2)}</td>
+                    <td>$${totalValue.toFixed(2)}</td>
+                    <td>${entry.supplier || '-'}</td>
+                    <td>${entry.responsible}</td>
+                `;
+                
+                entriesTableBody.appendChild(row);
+            });
+        }
+        
+        function renderExitsTable() {
+            exitsTableBody.innerHTML = '';
+            
+            const exits = movements.filter(m => m.type === 'salida');
+            
+            if (exits.length === 0) {
+                exitsTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px;">No hay salidas registradas.</td></tr>';
+                return;
+            }
+            
+            const sortedExits = [...exits].sort((a, b) => b.timestamp - a.timestamp);
+            
+            sortedExits.forEach(exit => {
+                const row = document.createElement('tr');
+                const price = exit.price || 0;
+                const totalValue = price * exit.quantity;
+                
+                row.innerHTML = `
+                    <td>${exit.date}</td>
+                    <td>${exit.productName}</td>
+                    <td><strong>-${exit.quantity}</strong></td>
+                    <td>$${price.toFixed(2)}</td>
+                    <td>$${totalValue.toFixed(2)}</td>
+                    <td>${exit.destination || '-'}</td>
+                    <td>${exit.responsible}</td>
+                `;
+                
+                exitsTableBody.appendChild(row);
+            });
+        }
+        
+        function updateDashboard() {
+            const totalProducts = inventory.length;
+            const lowStockProducts = inventory.filter(p => getStockStatus(p) === 'low').length;
+            const criticalStockProducts = inventory.filter(p => getStockStatus(p) === 'critical').length;
+            const totalInventoryValue = calculateTotalInventoryValue();
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayMovements = movements.filter(m => m.date === today).length;
+            
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('lowStockProducts').textContent = lowStockProducts;
+            document.getElementById('criticalStockProducts').textContent = criticalStockProducts;
+            document.getElementById('totalValue').textContent = '$' + totalInventoryValue.toFixed(2);
+            
+            renderLowStockTable();
+        }
+        
+        function updateReports() {
+            const totalProducts = inventory.length;
+            const criticalStockProducts = inventory.filter(p => getStockStatus(p) === 'critical').length;
+            const lowStockProducts = inventory.filter(p => getStockStatus(p) === 'low').length;
+            const outOfStockProducts = inventory.filter(p => p.stock === 0).length;
+            const totalInventoryValue = calculateTotalInventoryValue();
+            
+            let lastMovement = 'Ninguno';
+            if (movements.length > 0) {
+                const sortedMovements = [...movements].sort((a, b) => b.timestamp - a.timestamp);
+                const last = sortedMovements[0];
+                const type = last.type === 'entrada' ? 'Entrada' : 'Salida';
+                lastMovement = last.date + ' - ' + type + ' de ' + last.productName;
+            }
+            
+            document.getElementById('reportTotalProducts').textContent = totalProducts;
+            document.getElementById('reportCriticalStock').textContent = criticalStockProducts;
+            document.getElementById('reportLowStock').textContent = lowStockProducts;
+            document.getElementById('reportOutOfStock').textContent = outOfStockProducts;
+            document.getElementById('reportTotalValue').textContent = '$' + totalInventoryValue.toFixed(2);
+            document.getElementById('reportLastMovement').textContent = lastMovement;
+            
+            // Actualizar tabla de productos críticos
+            criticalProductsTable.innerHTML = '';
+            const criticalProducts = inventory.filter(p => getStockStatus(p) === 'critical');
+            
+            if (criticalProducts.length === 0) {
+                criticalProductsTable.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px;">¡Excelente! No hay productos en stock crítico.</td></tr>';
+            } else {
+                criticalProducts.forEach(product => {
+                    const missing = product.minStock - product.stock;
+                    const priority = missing > 5 ? 'Alta' : missing > 2 ? 'Media' : 'Baja';
+                    const categoryClass = getCategoryClass(product.category);
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${product.name}</strong></td>
+                        <td><span class="product-category ${categoryClass}">${product.category}</span></td>
+                        <td><strong style="color: #d32f2f;">${product.stock} ${product.unit}</strong></td>
+                        <td>${product.minStock} ${product.unit}</td>
+                        <td><strong>${missing} ${product.unit}</strong></td>
+                        <td><span class="badge badge-danger">${priority}</span></td>
+                    `;
+                    
+                    criticalProductsTable.appendChild(row);
+                });
+            }
+            
+            // Actualizar tabla de movimientos recientes
+            recentMovementsTable.innerHTML = '';
+            const recentMovements = [...movements].sort((a, b) => b.timestamp - a.timestamp).slice(0, 10);
+            
+            if (recentMovements.length === 0) {
+                recentMovementsTable.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px;">No hay movimientos recientes.</td></tr>';
+            } else {
+                recentMovements.forEach(movement => {
+                    const product = inventory.find(p => p.id === movement.productId);
+                    const typeText = movement.type === 'entrada' ? 'Entrada' : 'Salida';
+                    const quantityText = movement.type === 'entrada' ? '+' + movement.quantity : '-' + movement.quantity;
+                    const price = movement.price || 0;
+                    const totalValue = price * movement.quantity;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${movement.date}</td>
+                        <td>${movement.productName}</td>
+                        <td>${typeText}</td>
+                        <td>${quantityText}</td>
+                        <td>$${totalValue.toFixed(2)}</td>
+                        <td>${product ? product.stock + ' ' + product.unit : 'N/A'}</td>
+                    `;
+                    
+                    recentMovementsTable.appendChild(row);
+                });
+            }
+        }
+        
+        function updateValuation() {
+            const totalInventoryValue = calculateTotalInventoryValue();
+            const awaitingValue = calculateAwaitingValue();
+            
+            // Calcular valor en productos críticos
+            const criticalProducts = inventory.filter(p => getStockStatus(p) === 'critical');
+            const criticalValue = criticalProducts.reduce((total, product) => {
+                return total + calculateProductValue(product);
+            }, 0);
+            
+            // Calcular valor promedio por producto
+            const avgProductValue = inventory.length > 0 ? totalInventoryValue / inventory.length : 0;
+            
+            // Actualizar estadísticas
+            document.getElementById('totalInventoryValue').textContent = '$' + totalInventoryValue.toFixed(2);
+            document.getElementById('awaitingValue').textContent = '$' + awaitingValue.toFixed(2);
+            document.getElementById('criticalValue').textContent = '$' + criticalValue.toFixed(2);
+            document.getElementById('avgProductValue').textContent = '$' + avgProductValue.toFixed(2);
+            
+            // Actualizar tabla de valorización
+            valuationTableBody.innerHTML = '';
+            
+            if (inventory.length === 0) {
+                valuationTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px;">No hay productos en el inventario.</td></tr>';
+                return;
+            }
+            
+            // Ordenar productos por valor (mayor a menor)
+            const sortedInventory = [...inventory].sort((a, b) => {
+                const valueA = calculateProductValue(a);
+                const valueB = calculateProductValue(b);
+                return valueB - valueA;
+            });
+            
+            sortedInventory.forEach(product => {
+                const categoryClass = getCategoryClass(product.category);
+                const productValue = calculateProductValue(product);
+                const percentage = totalInventoryValue > 0 ? (productValue / totalInventoryValue * 100) : 0;
+                const stockStatus = getStockStatus(product);
+                const statusClass = getStockStatusClass(stockStatus);
+                const statusText = getStockStatusText(stockStatus);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${product.name}</strong></td>
+                    <td><span class="product-category ${categoryClass}">${product.category}</span></td>
+                    <td>${getRealStock(product)} ${product.unit}</td>
+                    <td>$${(product.price || 0).toFixed(2)}</td>
+                    <td class="value-indicator">$${productValue.toFixed(2)}</td>
+                    <td>${percentage.toFixed(1)}%</td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                `;
+                
+                valuationTableBody.appendChild(row);
+            });
+            
+            // Generar gráfico de valor por categoría
+            const categoryValueChart = document.getElementById('categoryValueChart');
+            categoryValueChart.innerHTML = '';
+            
+            // Calcular valor por categoría
+            const categories = {};
+            inventory.forEach(product => {
+                const category = product.category;
+                const value = calculateProductValue(product);
+                
+                if (!categories[category]) {
+                    categories[category] = 0;
+                }
+                categories[category] += value;
+            });
+            
+            // Crear barras para cada categoría
+            Object.keys(categories).sort((a, b) => categories[b] - categories[a]).forEach(category => {
+                const value = categories[category];
+                const percentage = totalInventoryValue > 0 ? (value / totalInventoryValue * 100) : 0;
+                const barWidth = Math.max(10, percentage * 2); // Mínimo 10px para verlo
+                
+                const barContainer = document.createElement('div');
+                barContainer.style.marginBottom = '10px';
+                
+                const label = document.createElement('div');
+                label.style.display = 'flex';
+                label.style.justifyContent = 'space-between';
+                label.style.marginBottom = '5px';
+                label.style.fontSize = '0.9rem';
+                
+                const categorySpan = document.createElement('span');
+                categorySpan.textContent = category;
+                categorySpan.className = 'product-category ' + getCategoryClass(category);
+                
+                const valueSpan = document.createElement('span');
+                valueSpan.textContent = '$' + value.toFixed(2) + ' (' + percentage.toFixed(1) + '%)';
+                valueSpan.style.fontWeight = '600';
+                
+                label.appendChild(categorySpan);
+                label.appendChild(valueSpan);
+                
+                const bar = document.createElement('div');
+                bar.style.height = '20px';
+                bar.style.backgroundColor = '#388e3c';
+                bar.style.borderRadius = '4px';
+                bar.style.width = barWidth + '%';
+                bar.style.transition = 'width 0.5s ease';
+                
+                barContainer.appendChild(label);
+                barContainer.appendChild(bar);
+                
+                categoryValueChart.appendChild(barContainer);
+            });
+        }
+        
+        function filterInventory() {
+            const searchTerm = searchProduct.value.toLowerCase();
+            const category = categoryFilter.value;
+            const stockStatus = stockFilter.value;
+            
+            let filtered = inventory;
+            
+            if (searchTerm) {
+                filtered = filtered.filter(product => 
+                    product.name.toLowerCase().includes(searchTerm) ||
+                    (product.code && product.code.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (category) {
+                filtered = filtered.filter(product => product.category === category);
+            }
+            
+            if (stockStatus) {
+                filtered = filtered.filter(product => {
+                    const status = getStockStatus(product);
+                    if (stockStatus === 'critical') return status === 'critical';
+                    if (stockStatus === 'low') return status === 'low';
+                    if (stockStatus === 'normal') return status === 'normal';
+                    return true;
+                });
+            }
+            
+            renderInventoryTable(filtered);
+        }
+        
+        function updateEntryStockInfo() {
+            const productId = parseInt(entryProductSelect.value);
+            if (!productId) {
+                entryStockInfo.textContent = '';
+                return;
+            }
+            
+            const product = inventory.find(p => p.id === productId);
+            if (product) {
+                const status = getStockStatus(product);
+                entryStockInfo.textContent = 'Stock actual: ' + product.stock + ' ' + product.unit + 
+                    ' | Crítico: ' + product.criticalLevel + ' ' + product.unit + 
+                    ' | Bajo: ' + product.lowLevel + ' ' + product.unit;
+                
+                if (status === 'critical') {
+                    entryStockInfo.style.color = '#d32f2f';
+                    entryStockInfo.innerHTML += ' <strong style="color: #d32f2f;">(STOCK CRÍTICO!)</strong>';
+                } else if (status === 'low') {
+                    entryStockInfo.style.color = '#f57c00';
+                    entryStockInfo.innerHTML += ' <strong style="color: #f57c00;">(Stock bajo)</strong>';
+                }
+            }
+        }
+        
+        function updateExitStockInfo() {
+            const productId = parseInt(exitProductSelect.value);
+            if (!productId) {
+                exitStockInfo.textContent = '';
+                return;
+            }
+            
+            const product = inventory.find(p => p.id === productId);
+            if (product) {
+                const status = getStockStatus(product);
+                exitStockInfo.textContent = 'Stock disponible: ' + product.stock + ' ' + product.unit + 
+                    ' | Crítico: ' + product.criticalLevel + ' ' + product.unit + 
+                    ' | Bajo: ' + product.lowLevel + ' ' + product.unit;
+                
+                if (status === 'critical') {
+                    exitStockInfo.style.color = '#d32f2f';
+                    exitStockInfo.innerHTML += ' <strong style="color: #d32f2f;">(STOCK CRÍTICO!)</strong>';
+                } else if (status === 'low') {
+                    exitStockInfo.style.color = '#f57c00';
+                }
+                
+                if (product.stock <= 0) {
+                    saveExitBtn.disabled = true;
+                    saveExitBtn.title = 'No hay stock disponible';
+                } else {
+                    saveExitBtn.disabled = false;
+                    saveExitBtn.title = '';
+                }
+            }
+        }
+        
+        function showAlert(message, type = 'info') {
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-' + type;
+            
+            let iconClass = 'fa-info-circle';
+            if (type === 'success') iconClass = 'fa-check-circle';
+            else if (type === 'warning') iconClass = 'fa-exclamation-triangle';
+            else if (type === 'danger') iconClass = 'fa-times-circle';
+            
+            alert.innerHTML = '<i class="fas ' + iconClass + '"></i><span>' + message + '</span>';
+            
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+        
+        function updateAllViews() {
+            if (document.getElementById('dashboard').style.display !== 'none') {
+                updateDashboard();
+            }
+            if (document.getElementById('inventory').style.display !== 'none') {
+                renderInventoryTable();
+            }
+            if (document.getElementById('movements').style.display !== 'none') {
+                renderMovementsTable();
+                renderEntriesTable();
+                renderExitsTable();
+            }
+            if (document.getElementById('reports').style.display !== 'none') {
+                updateReports();
+            }
+            if (document.getElementById('valuation').style.display !== 'none') {
+                updateValuation();
+            }
+        }
+        
+        function exportToCSV() {
+            let csv = 'Producto,Categoría,Código,Stock,Unidad,Precio Unitario,Valor Total,Estado\n';
+            
+            inventory.forEach(product => {
+                const status = getStockStatus(product);
+                const productValue = calculateProductValue(product);
+                csv += '"' + product.name + '","' + product.category + '","' + (product.code || '') + '",' + 
+                    product.stock + ',"' + product.unit + '",' + (product.price || 0) + ',' + 
+                    productValue + ',"' + status + '"\n';
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'inventario_restaurante_' + new Date().toISOString().split('T')[0] + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showAlert('Inventario exportado a CSV', 'success');
+        }
+        
+        // Guardar y cargar datos del localStorage
+        function saveData() {
+            localStorage.setItem('inventario_restaurante_data', JSON.stringify({
+                inventory: inventory,
+                movements: movements,
+                lastSaved: new Date().toISOString()
+            }));
+        }
+        
+        function loadData() {
+            const savedData = localStorage.getItem('inventario_restaurante_data');
+            
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                inventory = data.inventory || inventory;
+                movements = data.movements || movements;
+            }
+        }
+        
+        // Inicialización
+        function init() {
+            loadData();
+            setupPWA();
+            showPage('dashboard');
+            
+            // Event Listeners para modales
+            addProductBtn.addEventListener('click', () => openProductModal());
+            addProductBtn2.addEventListener('click', () => openProductModal());
+            newEntryBtn.addEventListener('click', () => openEntryModal());
+            newEntryBtn2.addEventListener('click', () => openEntryModal());
+            newExitBtn.addEventListener('click', () => openExitModal());
+            newExitBtn2.addEventListener('click', () => openExitModal());
+            updatePricesBtn.addEventListener('click', () => {
+                showPage('inventory');
+                showAlert('Haz clic en el icono $ de cualquier producto para actualizar su precio', 'info');
+            });
+            
+            closeProductModal.addEventListener('click', closeProductModalFunc);
+            closeEntryModal.addEventListener('click', closeEntryModalFunc);
+            closeExitModal.addEventListener('click', closeExitModalFunc);
+            closePriceModal.addEventListener('click', closePriceModalFunc);
+            cancelProductBtn.addEventListener('click', closeProductModalFunc);
+            cancelEntryBtn.addEventListener('click', closeEntryModalFunc);
+            cancelExitBtn.addEventListener('click', closeExitModalFunc);
+            cancelPriceBtn.addEventListener('click', closePriceModalFunc);
+            
+            // Guardar producto
+            saveProductBtn.addEventListener('click', () => {
+                if (!productForm.checkValidity()) {
+                    productForm.reportValidity();
+                    return;
+                }
+                
+                const productData = {
+                    name: document.getElementById('productName').value,
+                    category: document.getElementById('productCategory').value,
+                    code: document.getElementById('productCode').value,
+                    stock: parseInt(document.getElementById('productStock').value),
+                    unit: document.getElementById('productUnit').value,
+                    minStock: parseInt(document.getElementById('productMinStock').value),
+                    criticalLevel: parseInt(document.getElementById('productCritical').value),
+                    lowLevel: parseInt(document.getElementById('productLow').value),
+                    price: document.getElementById('productPrice').value,
+                    location: document.getElementById('productLocation').value,
+                    description: document.getElementById('productDescription').value,
+                    notes: document.getElementById('productNotes').value
+                };
+                
+                // Validar que los niveles sean lógicos
+                if (productData.criticalLevel > productData.lowLevel) {
+                    showAlert('El nivel crítico debe ser menor o igual al nivel bajo', 'danger');
+                    return;
+                }
+                
+                if (productData.criticalLevel > productData.minStock) {
+                    showAlert('El nivel crítico debe ser menor o igual al stock mínimo', 'danger');
+                    return;
+                }
+                
+                if (isEditing) {
+                    updateProduct(currentProductId, productData);
+                } else {
+                    addProduct(productData);
+                }
+                
+                closeProductModalFunc();
+            });
+            
+            // Guardar precio
+            savePriceBtn.addEventListener('click', () => {
+                if (!priceForm.checkValidity()) {
+                    priceForm.reportValidity();
+                    return;
+                }
+                
+                const productId = parseInt(document.getElementById('priceProductId').value);
+                const newPrice = parseFloat(document.getElementById('priceNewPrice').value);
+                
+                updateProductPrice(productId, newPrice);
+                closePriceModalFunc();
+            });
+            
+            // Guardar entrada
+            saveEntryBtn.addEventListener('click', () => {
+                if (!entryForm.checkValidity()) {
+                    entryForm.reportValidity();
+                    return;
+                }
+                
+                const productId = parseInt(entryProductSelect.value);
+                const product = inventory.find(p => p.id === productId);
+                
+                if (!product) {
+                    showAlert('Por favor, selecciona un producto válido', 'info');
+                    return;
+                }
+                
+                const entryData = {
+                    productId: productId,
+                    productName: product.name,
+                    type: 'entrada',
+                    quantity: parseInt(entryQuantity.value),
+                    price: parseFloat(document.getElementById('entryPrice').value) || product.price || 0,
+                    supplier: document.getElementById('entrySupplier').value,
+                    responsible: document.getElementById('entryResponsible').value,
+                    notes: document.getElementById('entryNotes').value,
+                    date: document.getElementById('entryDate').value || new Date().toISOString().split('T')[0]
+                };
+                
+                addMovement(entryData);
+                closeEntryModalFunc();
+            });
+            
+            // Guardar salida
+            saveExitBtn.addEventListener('click', () => {
+                if (!exitForm.checkValidity()) {
+                    exitForm.reportValidity();
+                    return;
+                }
+                
+                const productId = parseInt(exitProductSelect.value);
+                const product = inventory.find(p => p.id === productId);
+                
+                if (!product) {
+                    showAlert('Por favor, selecciona un producto válido', 'info');
+                    return;
+                }
+                
+                const exitQuantityValue = parseInt(exitQuantity.value);
+                if (exitQuantityValue > product.stock) {
+                    showAlert('No hay suficiente stock disponible. Stock actual: ' + product.stock + ' ' + product.unit, 'danger');
+                    return;
+                }
+                
+                const exitData = {
+                    productId: productId,
+                    productName: product.name,
+                    type: 'salida',
+                    quantity: exitQuantityValue,
+                    price: parseFloat(document.getElementById('exitPrice').value) || product.price || 0,
+                    destination: document.getElementById('exitDestination').value,
+                    responsible: document.getElementById('exitResponsible').value,
+                    notes: document.getElementById('exitNotes').value,
+                    date: document.getElementById('exitDate').value || new Date().toISOString().split('T')[0]
+                };
+                
+                addMovement(exitData);
+                closeExitModalFunc();
+            });
+            
+            // Controles de cantidad
+            increaseEntryQuantity.addEventListener('click', () => {
+                entryQuantity.value = parseInt(entryQuantity.value) + 1;
+            });
+            
+            decreaseEntryQuantity.addEventListener('click', () => {
+                const currentValue = parseInt(entryQuantity.value);
+                if (currentValue > 1) {
+                    entryQuantity.value = currentValue - 1;
+                }
+            });
+            
+            increaseExitQuantity.addEventListener('click', () => {
+                exitQuantity.value = parseInt(exitQuantity.value) + 1;
+            });
+            
+            decreaseExitQuantity.addEventListener('click', () => {
+                const currentValue = parseInt(exitQuantity.value);
+                if (currentValue > 1) {
+                    exitQuantity.value = currentValue - 1;
+                }
+            });
+            
+            // Actualizar info de stock
+            entryProductSelect.addEventListener('change', updateEntryStockInfo);
+            exitProductSelect.addEventListener('change', updateExitStockInfo);
+            
+            // Filtros
+            searchProduct.addEventListener('input', filterInventory);
+            categoryFilter.addEventListener('change', filterInventory);
+            stockFilter.addEventListener('change', filterInventory);
+            
+            // PWA install
+            pwaInstallBtn.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    deferredPrompt = null;
+                }
+            });
+            
+            pwaInstallClose.addEventListener('click', hidePWAInstallBanner);
+            
+            // Exportar reporte
+            exportReportBtn.addEventListener('click', exportToCSV);
+            
+            // Imprimir reporte
+            printReportBtn.addEventListener('click', () => {
+                window.print();
+            });
+            
+            // Cerrar modales al hacer clic fuera
+            window.addEventListener('click', (e) => {
+                if (e.target === productModal) closeProductModalFunc();
+                if (e.target === entryModal) closeEntryModalFunc();
+                if (e.target === exitModal) closeExitModalFunc();
+                if (e.target === priceModal) closePriceModalFunc();
+            });
+            
+            // Guardar datos periódicamente
+            setInterval(saveData, 30000);
+            
+            // Mostrar alerta inicial con resumen
+            setTimeout(() => {
+                const criticalProducts = inventory.filter(p => getStockStatus(p) === 'critical');
+                const lowProducts = inventory.filter(p => getStockStatus(p) === 'low');
+                const totalValue = calculateTotalInventoryValue();
+                
+                if (criticalProducts.length > 0) {
+                    showAlert('¡ATENCIÓN! Hay ' + criticalProducts.length + ' productos en stock crítico', 'danger');
+                } else if (lowProducts.length > 0) {
+                    showAlert('Hay ' + lowProducts.length + ' productos en stock bajo', 'warning');
+                } else {
+                    showAlert('¡Todo en orden! Todos los productos tienen stock suficiente', 'success');
+                }
+                
+                showAlert('Valor total del inventario: $' + totalValue.toFixed(2), 'info');
+            }, 1500);
+        }
+        
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
